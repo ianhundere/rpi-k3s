@@ -243,3 +243,12 @@ data:
           - "[BODY].mode == any(gaming, llm, switching)"
         alerts:
           - type: ntfy
+
+      # lan searxng for open webui and pi web_search
+      - name: searxng
+        url: http://searxng.searxng.svc.cluster.local/healthz
+        interval: 5m
+        conditions:
+          - "[STATUS] == 200"
+        alerts:
+          - type: ntfy

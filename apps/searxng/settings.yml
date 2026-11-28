@@ -5,6 +5,7 @@ use_default_settings: true
 
 general:
   instance_name: "household search"
+  contact_url: "mailto:admin@clusterian.pw"
   enable_metrics: false
 
 search:
@@ -19,3 +20,12 @@ server:
   public_instance: false
   image_proxy: false
   method: "GET"
+
+engines:
+  - name: ahmia
+    disabled: true
+  - name: torch
+    disabled: true
+  - name: brave
+    engine: brave
+    disabled: false
