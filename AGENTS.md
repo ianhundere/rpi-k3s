@@ -29,7 +29,7 @@ flux gitops for a six-node k3s cluster: kube-master is an amd64 beelink (control
 - gatus config or secret change: `kubectl delete pod -n gatus -l app=gatus` after reconcile.
 - Match the `flux` cli to the version in `clusters/rpi-k3s/flux-system/gotk-components.yaml` before `flux bootstrap` or an upgrade.
 - Nodes: `ssh kube-master` (user dietpi), `ssh kube-worker1..5` (user pi). kube-master's clock is america/vancouver; containers log utc.
-- Network config (dhcp reservations, static-host-mappings, firewall) lives on edgey, the EdgeOS router at 192.168.3.1, never the unifi controller: `ssh edgey`, then `configure`, `set ...`, `commit`, `save`; a commit without `save` is lost on reboot.
+- Network config (dhcp reservations, static-host-mappings, firewall) lives on edgey, the EdgeOS router at 192.168.3.1, never the unifi controller. Read with `ssh edgey '/opt/vyatta/bin/vyatta-op-cmd-wrapper show ...'`; change by piping `source /opt/vyatta/etc/functions/script-template`, `configure`, `set ...`, `commit`, `save`, `exit` into `ssh edgey 'vbash -s'`, since bare `configure` needs a tty. A commit without `save` is lost on reboot.
 
 ## Conventions that differ from defaults
 
