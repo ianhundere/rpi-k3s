@@ -57,13 +57,16 @@ spec:
           volumeMounts:
             - name: device-plugin
               mountPath: /var/lib/kubelet/device-plugins
-            - name: dev
-              mountPath: /dev
+            # only /dev/dri, read-only: the plugin just stats it, and a ro mount of
+            # all of /dev blocks the kubelet's /dev/termination-log mountpoint
+            - name: dri
+              mountPath: /dev/dri
               readOnly: true
       volumes:
         - name: device-plugin
           hostPath:
             path: /var/lib/kubelet/device-plugins
-        - name: dev
+        - name: dri
           hostPath:
-            path: /dev
+            path: /dev/dri
+            type: Directory
