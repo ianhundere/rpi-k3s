@@ -1,4 +1,7 @@
 ---
+# http01 requires edgey WAN_IN rule 35 + NAT rule 6 (tcp/80 -> 192.168.3.240) to stay open
+# for shared-gateway renewals; domains are on topdns.com (no built-in dns01 solver).
+# switching to cloudflare/dns01 later lets us close wan port 80 and use wildcard certs.
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
