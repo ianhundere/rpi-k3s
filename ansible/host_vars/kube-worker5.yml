@@ -1,0 +1,6 @@
+---
+# amd64 Lenovo ThinkCentre M920q (i5-8500T, 16GB, UHD 630), Debian 13 trixie.
+# Untainted; frigate pins here through role=nvr. k3s applies node-label only
+# at registration, so a relabel means editing the live node too.
+k3s_agent_args:
+  - "--node-label=role=nvr"

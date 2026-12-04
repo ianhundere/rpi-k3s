@@ -10,3 +10,8 @@ kubelet-arg:
   # image garbage collection thresholds
   - "image-gc-high-threshold=85"
   - "image-gc-low-threshold=80"
+
+# kube-worker5 only (frigate's nvr node): ansible/host_vars/kube-worker5.yml.
+# k3s applies node-label at registration, so it never relabels a live node.
+# node-label:
+#   - "role=nvr"

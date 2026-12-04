@@ -29,6 +29,10 @@ all:
           ansible_host: 192.168.3.13 # TODO: set actual IP
         kube-worker4:
           ansible_host: 192.168.3.14 # TODO: set actual IP
+        # amd64 Lenovo M920q (i5-8500T, 16GB), Debian 13; frigate's nvr node
+        # (see host_vars/kube-worker5.yml)
+        kube-worker5:
+          ansible_host: 192.168.3.15 # TODO: set actual IP
   vars:
     # Default login user for the Raspberry Pi OS nodes (master overrides to dietpi).
     ansible_user: pi # TODO: confirm Pi login user

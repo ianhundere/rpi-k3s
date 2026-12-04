@@ -3,7 +3,7 @@
 
 ## rpi-k3s
 
-flux gitops for a five-node k3s cluster: kube-master is an amd64 beelink (control plane, etcd, deliberately untainted), kube-worker1-4 are arm64 raspberry pi 4s on custom 48-bit kernels, storage is a synology nas over csi-driver-nfs. `README.md` has the layout and procedures, `CONTEXT.md` the vocabulary; decision records and ops history live in the owner's notes, not here.
+flux gitops for a six-node k3s cluster: kube-master is an amd64 beelink (control plane, etcd, deliberately untainted), kube-worker1-4 are arm64 raspberry pi 4s on custom 48-bit kernels, kube-worker5 is an amd64 lenovo m920x labeled `role=nvr` for frigate (also untainted), storage is a synology nas over csi-driver-nfs. `README.md` has the layout and procedures, `CONTEXT.md` the vocabulary; decision records and ops history live in the owner's notes, not here.
 
 ## Policy
 
@@ -28,14 +28,14 @@ flux gitops for a five-node k3s cluster: kube-master is an amd64 beelink (contro
 - Verify a rollout with `kubectl get pod -n <ns> -w` and the gatus statuses (`kubectl get --raw /api/v1/namespaces/gatus/services/gatus:80/proxy/api/v1/endpoints/statuses`). Pulls on the pis are slow; wait for the watch before calling a rollout stuck. Poll without `sleep`; the owner paces monitoring.
 - gatus config or secret change: `kubectl delete pod -n gatus -l app=gatus` after reconcile.
 - Match the `flux` cli to the version in `clusters/rpi-k3s/flux-system/gotk-components.yaml` before `flux bootstrap` or an upgrade.
-- Nodes: `ssh kube-master` (user dietpi), `ssh kube-worker1..4` (user pi). kube-master's clock is america/vancouver; containers log utc.
+- Nodes: `ssh kube-master` (user dietpi), `ssh kube-worker1..5` (user pi). kube-master's clock is america/vancouver; containers log utc.
 
 ## Conventions that differ from defaults
 
 - Memory request == limit and no cpu limit on every container, burstable on purpose: cpu limits throttle idle pis, and req==lim alone sets the oom protection. Stateful containers (postgres, mongo, the arrs) default to at least 1Gi; a 14-day peak <=512Mi and not rising sizes one lower, to max(peak x1.5, peak+256Mi) rounded up to 64Mi (databases peak x2, postgres never under 256Mi), and each such container carries a manifest comment citing its peak. Two exemptions, both burst ceilings rather than working sets: the envoy data plane is 256Mi request / 1Gi limit in `infrastructure/envoy-gateway/envoyproxy.yml`, a tcmalloc-drift ceiling paired with the weekly pod recycle in `infrastructure/envoy-gateway/cronjob-rotate.yml` (leave both halves alone); prowlarr's flaresolverr sidecar is 256Mi / 1536Mi for chromium's cloudflare-solve spikes.
 - Probes carry `timeoutSeconds` >= 5; the 1s default crashloops on the pis. Measure ttfb (time to first byte) before switching a tcpSocket probe to httpGet.
 - Manifest comments are 2-3 lines stating the constraint; the story goes in the commit message. User-facing copy is lowercase, terse, no emojis.
-- kube-master carries no taint and must keep hosting unifi and postgres; never add `node-role.kubernetes.io/master:NoSchedule`.
+- kube-master carries no taint and must keep hosting unifi and postgres; a preferred kube-master affinity holds them there, since kube-worker5 fits them too, and a new heavy stateful pod gets the same. Never add `node-role.kubernetes.io/master:NoSchedule`.
 
 ## Known pitfalls
 

@@ -21,8 +21,9 @@ flux-managed k3s cluster on four raspberry pi 4s (4gb), a beelink mini s (n5095,
 | kube-master | beelink mini s n5095, 8gb, amd64, dietpi | control plane + etcd on the internal ssd; untainted, hosts unifi and the heavier postgres pods | `dietpi@kube-master` |
 | kube-worker1-3 | raspberry pi 4, 4gb, arm64, sd card | workers; custom 48-bit kernel from `tools/rpi-kernel-48bit/` | `pi@kube-worker1..3` |
 | kube-worker4 | raspberry pi 4, 4gb, arm64, usb boot (the ex-master) | worker; same 48-bit kernel as the other three; never etcd again | `pi@kube-worker4` |
+| kube-worker5 | lenovo thinkcentre m920x tiny, i5-8600T, 16gb, amd64, nvme, uhd 630 | worker labeled `role=nvr` for frigate; untainted, wired only | `pi@kube-worker5` |
 
-all nodes run debian 13 and k3s v1.35.1+k3s1. addresses are dhcp reservations and stay out of git - fill `ansible/inventory.yml` locally. the nas exports `/volume1/media`, `/volume2/music` and `/volume3/rpi-k3s`.
+all nodes run debian 13 and k3s v1.36.4+k3s1. addresses are dhcp reservations and stay out of git - fill `ansible/inventory.yml` locally. the nas exports `/volume1/media`, `/volume2/music` and `/volume3/rpi-k3s`.
 
 ## bootstrap
 

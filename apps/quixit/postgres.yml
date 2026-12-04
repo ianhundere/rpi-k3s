@@ -34,6 +34,17 @@ spec:
       labels:
         app: quixit-postgres
     spec:
+      # kube-worker5 (amd64, 16gb) fits it too; prefer master so it stays put
+      # and the nvr node keeps its headroom for frigate.
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [kube-master]
       containers:
         - name: postgres
           # db-dump.cronjob.yml runs pg_dump from the same major version; bump both together

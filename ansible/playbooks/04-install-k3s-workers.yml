@@ -57,9 +57,16 @@
       no_log: true # K3S_TOKEN in the environment must not leak under -v
 
     - name: Wait for node to report Ready
-      ansible.builtin.command: >-
-        kubectl get node {{ inventory_hostname }}
-        -o jsonpath={.status.conditions[?(@.type=="Ready")].status}
+      # argv, not a string: command's shlex split strips the quotes around
+      # "Ready" and kubectl rejects the jsonpath.
+      ansible.builtin.command:
+        argv:
+          - kubectl
+          - get
+          - node
+          - "{{ inventory_hostname }}"
+          - -o
+          - jsonpath={.status.conditions[?(@.type=="Ready")].status}
       environment:
         KUBECONFIG: /etc/rancher/k3s/k3s.yaml
       delegate_to: "{{ groups['masters'][0] }}"
@@ -77,4 +84,4 @@
         KUBECONFIG: /etc/rancher/k3s/k3s.yaml
       delegate_to: "{{ groups['masters'][0] }}"
       register: label_result
-      changed_when: '"labeled" in label_result.stdout'
+      changed_when: '"not labeled" not in label_result.stdout'

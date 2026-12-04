@@ -18,6 +18,17 @@ spec:
       labels:
         app: unifi-controller
     spec:
+      # kube-worker5 (amd64, 16gb) fits it too; prefer master so it stays put
+      # and the nvr node keeps its headroom for frigate.
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [kube-master]
       volumes:
         - name: unifi
           persistentVolumeClaim:

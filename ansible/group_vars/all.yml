@@ -2,8 +2,9 @@
 # Shared variables for all rpi-k3s nodes.
 
 # --- K3s ---------------------------------------------------------------
-# Keep in sync with the running cluster (memory: k3s v1.35.1+k3s1).
-k3s_version: v1.35.1+k3s1
+# Keep in sync with the running cluster; the system-upgrade-controller plan
+# moves live nodes, so bump this with it or a new node joins a version behind.
+k3s_version: v1.36.4+k3s1
 # Applied via the K3S_KUBECONFIG_MODE env var at install time, matching the
 # `write-kubeconfig-mode: "644"` reference in k3s-config/k3s_server-config.yml.
 k3s_kubeconfig_mode: "644"
