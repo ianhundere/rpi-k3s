@@ -68,6 +68,7 @@ spec:
               command: ["pg_isready", "-U", "tufkin"]
             initialDelaySeconds: 5
             periodSeconds: 5
+            timeoutSeconds: 5
       volumes:
         - name: postgres-data
           persistentVolumeClaim:
