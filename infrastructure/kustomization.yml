@@ -31,6 +31,8 @@ resources:
   - csi-driver-nfs/storageclass-rpik3s.yml
   - csi-driver-nfs/storageclass-music.yml
   - csi-driver-nfs/storageclass-video.yml
+  # igpu device plugin (kube-worker5, role=nvr)
+  - generic-device-plugin/daemonset.yml
   # image-automation
   - image-automation/ghcr-secret.yml
   - image-automation/imagerepositories.yml

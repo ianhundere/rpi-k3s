@@ -5,7 +5,7 @@ flux-managed k3s cluster on four raspberry pi 4s (4gb), a beelink mini s (n5095,
 ## layout
 
 - `clusters/rpi-k3s/` - flux entry point: `flux-system/` (bootstrap manifests + controller memory tiers), `infrastructure.yml`, `apps.yml`. both kustomizations prune, so removing a manifest removes the object
-- `infrastructure/` - cert-manager, envoy gateway, metallb, tailscale operator, csi-driver-nfs, image automation, system-upgrade-controller (disabled between upgrades)
+- `infrastructure/` - cert-manager, envoy gateway, metallb, tailscale operator, csi-driver-nfs, the igpu device plugin, image automation, system-upgrade-controller (disabled between upgrades)
 - `apps/` - one dir per app; the media stack under `apps/media/`
 - `config/` - `cluster-vars.yaml` (plaintext hostnames and lan ips) and `cluster-secrets.enc.yaml` (sops). the only objects applied by hand
 - `ansible/` - node bootstrap and dr path; ips are placeholders on purpose
@@ -21,7 +21,7 @@ flux-managed k3s cluster on four raspberry pi 4s (4gb), a beelink mini s (n5095,
 | kube-master | beelink mini s n5095, 8gb, amd64, dietpi | control plane + etcd on the internal ssd; untainted, hosts unifi and the heavier postgres pods | `dietpi@kube-master` |
 | kube-worker1-3 | raspberry pi 4, 4gb, arm64, sd card | workers; custom 48-bit kernel from `tools/rpi-kernel-48bit/` | `pi@kube-worker1..3` |
 | kube-worker4 | raspberry pi 4, 4gb, arm64, usb boot (the ex-master) | worker; same 48-bit kernel as the other three; never etcd again | `pi@kube-worker4` |
-| kube-worker5 | lenovo thinkcentre m920x tiny, i5-8600T, 16gb, amd64, nvme, uhd 630 | worker labeled `role=nvr` for frigate; untainted, wired only | `pi@kube-worker5` |
+| kube-worker5 | lenovo thinkcentre m920x tiny, i5-8600T, 16gb, amd64, nvme, uhd 630 | worker labeled `role=nvr` for frigate; untainted, wired only; advertises its render node as `rpi-k3s/igpu` | `pi@kube-worker5` |
 
 all nodes run debian 13 and k3s v1.36.4+k3s1. addresses are dhcp reservations and stay out of git - fill `ansible/inventory.yml` locally. the nas exports `/volume1/media`, `/volume2/music` and `/volume3/rpi-k3s`.
 

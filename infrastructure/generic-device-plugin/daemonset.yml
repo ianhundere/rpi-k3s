@@ -1,0 +1,69 @@
+# Advertises kube-worker5's iGPU render node as rpi-k3s/igpu, so frigate gets
+# /dev/dri/renderD128 by requesting the resource instead of running privileged.
+# count caps concurrent holders (the render node is shared); 1 would wedge a surge rollout.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: generic-device-plugin
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: generic-device-plugin
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: generic-device-plugin
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: generic-device-plugin
+    spec:
+      automountServiceAccountToken: false
+      priorityClassName: system-node-critical
+      nodeSelector:
+        role: nvr
+      containers:
+        - name: generic-device-plugin
+          # upstream tags are commit shas only, so no imagepolicy can order them; bump by hand
+          image: squat/generic-device-plugin:0ae0011
+          args:
+            - --domain
+            - rpi-k3s
+            - --device
+            - |
+              name: igpu
+              groups:
+                - count: 4
+                  paths:
+                    - path: /dev/dri/renderD128
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: device-plugin
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: dev
+              mountPath: /dev
+              readOnly: true
+      volumes:
+        - name: device-plugin
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+        - name: dev
+          hostPath:
+            path: /dev
