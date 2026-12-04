@@ -1,5 +1,5 @@
 <!-- bmad:context -->
-<!-- Verified 2026-11-20 against 4bc9036. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
+<!-- Verified 2026-12-04 against dd2579b. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
 
 ## rpi-k3s
 
@@ -18,17 +18,18 @@ flux gitops for a six-node k3s cluster: kube-master is an amd64 beelink (control
 - `clusters/rpi-k3s/`: `apps.yml` and `infrastructure.yml` both prune, so removing a manifest deletes the live object. Controller memory tiers are patches in `flux-system/kustomization.yaml`; run `tools/audit-flux-tiers.sh` after regenerating `clusters/rpi-k3s/flux-system/gotk-components.yaml`, because kustomize silently drops a patch whose target no longer matches and a whole tier can vanish with no error.
 - New nfs workload: copy a `*pv-csi.yml` (static pv, `storageClassName: ""` + `claimRef`) and set the pvc's `volumeName`; the `nfs-csi-*` storage classes are for dynamic pvcs only.
 - Image bumps: policies in `infrastructure/image-automation/` plus `$imagepolicy` markers on `apps/` image lines; flux pushes `flux-image-updates` and `.github/workflows/flux-image-pr.yml` opens the pr.
-- Adding a public host: listener pair in `infrastructure/envoy-gateway/gateway.yml`, `<X>_HOST` in `config/cluster-vars.yaml`, routes in the app dir, an endpoint in `apps/gatus/configmap.yml`.
+- Adding a public host: listener pair in `infrastructure/envoy-gateway/gateway.yml`, `<X>_HOST` in `config/cluster-vars.yaml`, routes in the app dir, an endpoint in `apps/gatus/configmap.yml`. The router forwards wan 80/443 to the ingress, so every listener answers the internet: a lan-only name also needs a `SecurityPolicy` on its route allowing 192.168.3.0/24 and 10.42.0.0/16 (copy `apps/searxng/policies.yml`) and a static-host-mapping on edgey.
 - Node-level scripts live in `tools/` (`etcd-snapshot/`, `rpi-kernel-48bit/`); `ansible/` and `k3s-config/` are the node bootstrap of record. `tools/kubeconfig-refresh/` is not node-level: it is a systemd user timer on the owner's laptop that re-copies the rotated admin cert into `~/.kube/config`.
 
 ## Running and verifying
 
-- Before every commit: `kubectl kustomize apps >/dev/null && kubectl kustomize infrastructure >/dev/null && kubectl kustomize clusters/rpi-k3s/flux-system >/dev/null`. Also run `tools/audit-flux-tiers.sh` when the commit touches `clusters/rpi-k3s/flux-system`, and `tools/audit-sops-drift.sh` when it adds a `${VAR}`.
+- Before every commit: `kubectl kustomize apps >/dev/null && kubectl kustomize infrastructure >/dev/null && kubectl kustomize clusters/rpi-k3s/flux-system >/dev/null`. Also run `tools/audit-manifest-conventions.sh` when the commit touches `apps/` or `infrastructure/`, `tools/audit-flux-tiers.sh` when it touches `clusters/rpi-k3s/flux-system`, and `tools/audit-sops-drift.sh` when it adds a `${VAR}`.
 - After push: `flux reconcile source git flux-system`, confirm the new sha in `flux get sources git`, then `flux reconcile kustomization apps` (or `infrastructure`). Never `--with-source`; it races the fetch.
 - Verify a rollout with `kubectl get pod -n <ns> -w` and the gatus statuses (`kubectl get --raw /api/v1/namespaces/gatus/services/gatus:80/proxy/api/v1/endpoints/statuses`). Pulls on the pis are slow; wait for the watch before calling a rollout stuck. Poll without `sleep`; the owner paces monitoring.
 - gatus config or secret change: `kubectl delete pod -n gatus -l app=gatus` after reconcile.
 - Match the `flux` cli to the version in `clusters/rpi-k3s/flux-system/gotk-components.yaml` before `flux bootstrap` or an upgrade.
 - Nodes: `ssh kube-master` (user dietpi), `ssh kube-worker1..5` (user pi). kube-master's clock is america/vancouver; containers log utc.
+- Network config (dhcp reservations, static-host-mappings, firewall) lives on edgey, the EdgeOS router at 192.168.3.1, never the unifi controller: `ssh edgey`, then `configure`, `set ...`, `commit`, `save`; a commit without `save` is lost on reboot.
 
 ## Conventions that differ from defaults
 
